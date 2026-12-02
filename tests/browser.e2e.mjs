@@ -257,3 +257,24 @@ test('quick i dot and t crossbar remain separate visible strokes with native tou
   });
   assert.deepEqual(result,{dot:true,stem:true,gap:false,crossbar:true,guard:true});
 });
+
+test('German prompts keep the answer hidden and speak German on a rapid double tap', async () => {
+  await page.getByRole('button', { name: 'Karteikarten', exact: true }).click();
+  await page.locator('[title^="Sprachrichtung:"]').click();
+  const front = page.locator('.flip-card-face').first();
+  const back = page.locator('.flip-card-back');
+  await expect(back).toHaveAttribute('inert', '');
+  const speaker = front.getByRole('button', { name: /^Aussprache für / });
+  const expected = (await speaker.getAttribute('aria-label')).replace('Aussprache für ', '');
+  await expect(speaker).toHaveAttribute('title', 'Anhören (Deutsch)');
+  await page.evaluate(() => {
+    window.__spoken = [];
+    speechSynthesis.speak = utterance => { window.__spoken.push([utterance.text, utterance.lang]); utterance.onstart?.(); };
+  });
+  await speaker.dblclick();
+  assert.deepEqual(await page.evaluate(() => window.__spoken), [[expected, 'de-DE']]);
+  await expect(back).toHaveAttribute('inert', '');
+  await expect(speaker.locator('.lucide-volume-x')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Umdrehen', exact: true }).click();
+  await expect(back.getByRole('button', { name: /^Aussprache für / })).toHaveAttribute('title', 'Anhören (Englisch)');
+});

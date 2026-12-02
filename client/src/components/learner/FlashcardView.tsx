@@ -68,10 +68,8 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
       }
       return next;
     });
-    if (isFlipped) {
-      setIsFlipped(false);
-      setShowHint(false);
-    }
+    setShowHint(false);
+    setIsFlipped(false);
   };
 
   const currentWord = deck[0] || null;
@@ -82,18 +80,12 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
 
 
 
-  // Auto-play audio:
-  // - In normal mode (!isInverted): speak target word when new card faces front
-  // - In inverted mode (isInverted): speak target word when card is flipped to back
   useEffect(() => {
     if (!autoPlayAudio || !currentWord || completed || isTransitioning) return;
-
-    if (!isInverted && !isFlipped) {
-      speechService.speak(currentWord.word, language);
-    } else if (isInverted && isFlipped) {
-      const backWordData = backWord || currentWord;
-      speechService.speak(backWordData.word, language);
-    }
+    const visibleWord = isFlipped ? backWord || currentWord : currentWord;
+    const german = isInverted !== isFlipped;
+    speechService.speak(german ? visibleWord.translation : visibleWord.word, german ? 'de' : language);
+    return () => speechService.stop();
   }, [currentWord, language, autoPlayAudio, isFlipped, completed, isTransitioning, isInverted, backWord]);
 
   const handleFlip = useCallback(() => {
@@ -552,22 +544,13 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
           aria-label="Karteikarte anklicken oder wischen zum Umdrehen und Bewerten"
         >
           {/* Card Front */}
-          <div className="flip-card-face">
+          <div className="flip-card-face" inert={isFlipped}>
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                 {isInverted ? '🇩🇪 Deutsch' : (language === 'en' ? '🇬🇧 Englisch' : '🏛️ Latein')}
               </span>
-              {!isInverted ? (
-                <AudioButton
-                  text={currentWord.word}
-                  language={language}
-                  size="md"
-                />
-              ) : (
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', background: 'var(--bg-surface-elevated)', padding: '0.25rem 0.6rem', borderRadius: 'var(--radius-sm)' }}>
-                  Vorderseite
-                </span>
-              )}
+              <AudioButton text={isInverted ? currentWord.translation : currentWord.word}
+                language={isInverted ? 'de' : language} size="md" />
             </div>
 
             <div style={{ margin: 'auto 0', padding: '1.5rem 0' }}>
@@ -589,12 +572,6 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
               {!isInverted && currentWord.phonetic && (
                 <div style={{ fontSize: '1rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                   {currentWord.phonetic}
-                </div>
-              )}
-
-              {isInverted && currentWord.notes && (
-                <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-                  💡 {currentWord.notes}
                 </div>
               )}
 
@@ -670,7 +647,7 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
 
           {/* Card Back */}
           <div
-            className="flip-card-face flip-card-back"
+            className="flip-card-face flip-card-back" inert={!isFlipped}
             style={{
               opacity: isTransitioning ? 0 : 1,
               transition: isTransitioning ? 'opacity 0.15s ease' : 'opacity 0.25s ease',
@@ -683,8 +660,8 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({
                   : '🇩🇪 Bedeutung auf Deutsch'}
               </span>
               <AudioButton
-                text={cardBackData.word}
-                language={language}
+                text={isInverted ? cardBackData.word : cardBackData.translation}
+                language={isInverted ? language : 'de'}
                 size="md"
               />
             </div>

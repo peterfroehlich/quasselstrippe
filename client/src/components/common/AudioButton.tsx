@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { speechService } from '../../services/speech';
-import type { Language } from '../../types/vocabulary';
+import type { SpeechLanguage } from '../../services/speech';
 
 interface AudioButtonProps {
   text: string;
-  language: Language;
+  language: SpeechLanguage;
   size?: 'sm' | 'md' | 'lg';
   iconSize?: number;
   variant?: 'circle' | 'pill';
@@ -31,8 +31,13 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const lastTap = useRef(-Infinity);
+  const languageLabel = { en: 'Englisch', la: 'Latein', de: 'Deutsch' }[language];
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    const now = performance.now();
+    if (now - lastTap.current < 350) return;
+    lastTap.current = now;
     if (isSpeaking) {
       speechService.stop();
       setIsSpeaking(false);
@@ -79,7 +84,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
           minHeight: '44px',
           minWidth: '44px',
         }}
-        title={`Anhören (${language === 'en' ? 'Englisch' : 'Latein'})`}
+        title={`Anhören (${languageLabel})`}
         aria-label={`Aussprache für ${text}`}
       >
         <span style={{ display: 'inline-flex', animation: isSpeaking ? 'pulse-ring 1s infinite' : 'none' }}>
@@ -102,7 +107,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
       onClick={handleClick}
       className={`speaker-btn ${isSpeaking ? 'is-speaking' : ''} ${className}`}
       style={{ ...dimensionStyles[size], ...style }}
-      title={title || `Anhören (${language === 'en' ? 'Englisch' : 'Latein'})`}
+      title={title || `Anhören (${languageLabel})`}
       aria-label={`Aussprache für ${text}`}
     >
       {icon}

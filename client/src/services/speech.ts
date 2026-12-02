@@ -1,5 +1,7 @@
 import type { Language } from '../types/vocabulary';
 
+export type SpeechLanguage = Language | 'de';
+
 class SpeechService {
   private rate = 1;
   public setRate(rate: number): void { this.rate = rate; }
@@ -28,7 +30,7 @@ class SpeechService {
 
   public speak(
     text: string,
-    language: Language = 'en',
+    language: SpeechLanguage = 'en',
     options?: {
       rate?: number;
       pitch?: number;
@@ -61,6 +63,9 @@ class SpeechService {
         voices.find(v => v.lang.startsWith('en-US') && (v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('Ava'))) ||
         voices.find(v => v.lang.startsWith('en')) ||
         null;
+    } else if (language === 'de') {
+      utterance.lang = 'de-DE';
+      selectedVoice = voices.find(v => v.lang === 'de-DE') || voices.find(v => v.lang.startsWith('de')) || null;
     } else if (language === 'la') {
       utterance.lang = 'it-IT';
       selectedVoice =
@@ -82,7 +87,7 @@ class SpeechService {
     };
 
     utterance.onerror = (e) => {
-      options?.onError?.(e);
+      if (e.error !== 'canceled' && e.error !== 'interrupted') options?.onError?.(e);
       options?.onEnd?.();
     };
 
