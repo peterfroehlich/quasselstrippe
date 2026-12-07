@@ -1,0 +1,484 @@
+/* VocabPrintView: Screen Preview & Duplex A4 Print Layout */
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+.vocab-print-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0b1120;
+  color: var(--text-primary, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vocab-print-toolbar {
+  flex-shrink: 0;
+  background: rgba(15, 23, 42, 0.96);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.vocab-print-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vocab-print-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.vocab-print-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.vocab-print-control-group select {
+  background: var(--bg-surface-elevated, #1f242c);
+  color: var(--text-primary, #f8fafc);
+  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.82rem;
+  max-width: 240px;
+}
+
+.vocab-print-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  user-select: none;
+}
+
+.vocab-print-checkbox input {
+  accent-color: #6366f1;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.vocab-print-duplex-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  border-radius: 8px;
+  padding: 0.42rem 0.75rem;
+}
+
+.vocab-print-preview-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.vocab-print-sheet-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+
+.vocab-print-sheet-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vocab-print-side-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.vocab-print-side-badge.front {
+  background: rgba(99, 102, 241, 0.22);
+  color: #a5b4fc;
+}
+
+.vocab-print-side-badge.back {
+  background: rgba(20, 184, 166, 0.2);
+  color: #5eead4;
+}
+
+/* Physical A4 Sheet Simulation on Screen */
+.vocab-print-sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 10mm;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Printable Inner Area: 190mm x 277mm (symmetric 10mm margins) */
+.vocab-print-page-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.vocab-print-page-header {
+  height: 11mm;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 1.8mm;
+  border-bottom: 0.4mm solid #1e293b;
+  margin-bottom: 1.5mm;
+}
+
+.vocab-print-page-title {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130mm;
+}
+
+.vocab-print-page-subtitle {
+  font-size: 7.5pt;
+  color: #475569;
+  font-weight: 500;
+  margin-top: 0.4mm;
+}
+
+.vocab-print-page-meta {
+  text-align: right;
+  font-size: 7.5pt;
+  color: #475569;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.vocab-print-page-meta strong {
+  color: #0f172a;
+}
+
+/* Top & bottom fold-mark indicator bars (exact 25% / 50% / 75%) */
+.vocab-print-fold-bar {
+  position: relative;
+  height: 3.5mm;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.vocab-print-fold-tag {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 6pt;
+  font-weight: 600;
+  color: #64748b;
+  background: #ffffff;
+  padding: 0 1.2mm;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+.vocab-print-fold-tag.pos-25 { left: 25%; }
+.vocab-print-fold-tag.pos-50 { left: 50%; color: #334155; }
+.vocab-print-fold-tag.pos-75 { left: 75%; }
+
+/* Main Table Container with exact 25% / 50% / 75% vertical guide lines */
+.vocab-print-table-frame {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  border-top: 0.35mm solid #334155;
+  border-bottom: 0.35mm solid #334155;
+  border-left: 0.25mm solid #cbd5e1;
+  border-right: 0.25mm solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Mathematically centered vertical fold/center lines for 100% duplex symmetry */
+.vocab-print-guide-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.vocab-print-guide-line.fold-25 {
+  left: 25%;
+  transform: translateX(-50%);
+  border-left: 0.35mm dashed #64748b;
+}
+
+.vocab-print-guide-line.center-50 {
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 0.5mm solid #0f172a;
+}
+
+.vocab-print-guide-line.center-50.is-cut {
+  border-left: 0.45mm dashed #0f172a;
+}
+
+.vocab-print-guide-line.fold-75 {
+  left: 75%;
+  transform: translateX(-50%);
+  border-left: 0.35mm dashed #64748b;
+}
+
+/* Column headers: 4 equal 25% columns */
+.vocab-print-col-header {
+  display: grid;
+  grid-template-columns: 25% 25% 25% 25%;
+  height: 6mm;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border-bottom: 0.35mm solid #334155;
+  align-items: center;
+}
+
+.vocab-print-col-header-cell {
+  padding: 0 2.2mm;
+  font-size: 7.2pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rows container */
+.vocab-print-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.vocab-print-row {
+  display: grid;
+  grid-template-columns: 25% 25% 25% 25%;
+  flex: 1;
+  min-height: 0;
+  border-bottom: 0.2mm solid #cbd5e1;
+  align-items: center;
+}
+
+.vocab-print-row:last-child {
+  border-bottom: none;
+}
+
+.vocab-print-row:nth-child(even) {
+  background: #f8fafc;
+}
+
+.vocab-print-cell {
+  padding: 0.5mm 2.2mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.vocab-print-word-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2mm;
+  min-width: 0;
+}
+
+.vocab-print-word {
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.18;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.vocab-print-translation {
+  font-weight: 400;
+  color: #1e293b;
+  line-height: 1.18;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.vocab-print-pos-badge {
+  font-size: 6pt;
+  font-weight: 600;
+  color: #475569;
+  border: 0.2mm solid #94a3b8;
+  border-radius: 0.8mm;
+  padding: 0 0.9mm;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.vocab-print-note {
+  font-size: 6.4pt;
+  color: #64748b;
+  line-height: 1.12;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.3mm;
+}
+
+/* Density typography presets */
+.vocab-print-sheet.density-compact .vocab-print-word,
+.vocab-print-sheet.density-compact .vocab-print-translation {
+  font-size: 8.2pt;
+}
+
+.vocab-print-sheet.density-standard .vocab-print-word,
+.vocab-print-sheet.density-standard .vocab-print-translation {
+  font-size: 9pt;
+}
+
+.vocab-print-sheet.density-large .vocab-print-word,
+.vocab-print-sheet.density-large .vocab-print-translation {
+  font-size: 10pt;
+}
+
+/* Empty state */
+.vocab-print-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: #94a3b8;
+}
+
+/* Responsive preview scaling on smaller screens */
+@media screen and (max-width: 860px) {
+  .vocab-print-sheet {
+    transform-origin: top center;
+    zoom: 0.72;
+  }
+}
+
+@media screen and (max-width: 620px) {
+  .vocab-print-sheet {
+    transform-origin: top center;
+    zoom: 0.46;
+  }
+}
+
+/* ======================== PRINT MEDIA ======================== */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.vocab-print-active > *:not(.vocab-print-portal) {
+    display: none !important;
+  }
+
+  .vocab-print-no-print {
+    display: none !important;
+  }
+
+  .vocab-print-portal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .vocab-print-preview-area {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .vocab-print-sheet-wrapper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .vocab-print-sheet-wrapper:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .vocab-print-sheet {
+    width: 100% !important;
+    height: 275mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    zoom: 1 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+}

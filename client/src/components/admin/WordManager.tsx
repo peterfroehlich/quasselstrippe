@@ -12,13 +12,15 @@ import {
   Layers,
   Filter,
   User,
-  Sparkles
+  Sparkles,
+  Printer
 } from 'lucide-react';
 import { PART_OF_SPEECH_LABELS } from '../../types/vocabulary';
 import type { WordItem, Language, PartOfSpeech, UserProfile, AiClientConfig } from '../../types/vocabulary';
 import { AudioButton } from '../common/AudioButton';
 import { exportWordsToJson } from '../../services/storage';
 import { LessonOrganizerModal } from './LessonOrganizerModal';
+import { VocabPrintView } from './VocabPrintView';
 
 interface WordManagerProps {
   words: WordItem[];
@@ -70,6 +72,7 @@ export const WordManager: React.FC<WordManagerProps> = ({
   const [isRenamingLesson, setIsRenamingLesson] = useState(false);
   const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
   const [isOrganizerOpen, setIsOrganizerOpen] = useState(false);
+  const [isPrintViewOpen, setIsPrintViewOpen] = useState(false);
   const [newWordData, setNewWordData] = useState<Partial<WordItem>>({
     word: '',
     translation: '',
@@ -332,6 +335,17 @@ export const WordManager: React.FC<WordManagerProps> = ({
           >
             <Layers size={15} />
             <span>Lektionen ({lessons.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsPrintViewOpen(true)}
+            className="btn btn-secondary btn-sm"
+            disabled={languageWords.length === 0}
+            title="Zweireihige Vokabelübersicht mit Duplex-Faltlinien drucken"
+          >
+            <Printer size={15} />
+            <span>Drucken</span>
           </button>
 
           <button
@@ -1564,6 +1578,23 @@ export const WordManager: React.FC<WordManagerProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {isPrintViewOpen && (
+        <VocabPrintView
+          isOpen={isPrintViewOpen}
+          onClose={() => setIsPrintViewOpen(false)}
+          filteredWords={filteredWords}
+          allLanguageWords={languageWords}
+          language={language}
+          lessons={lessons}
+          initialLesson={selectedLesson}
+          hasActiveFilters={
+            selectedLesson !== 'all' ||
+            selectedProfileScope !== 'all' ||
+            searchTerm.trim().length > 0
+          }
+        />
       )}
     </div>
   );
