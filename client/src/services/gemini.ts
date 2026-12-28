@@ -347,7 +347,7 @@ export async function testAiConnection(
     throw new Error('Bitte gib zuerst einen Modell-Endpunkt oder einen Gemini API-Key ein.');
   }
 
-  const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-4-fast-model'];
   let lastErrorMsg = '';
   for (const model of modelsToTry) {
     try {
@@ -468,7 +468,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format ohne Markdown-Codeblöcke auß
     return validateWorksheet(parsed, language, suggestedLesson);
   }
 
-  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-4-fast-model'];
   let lastError: Error | null = null;
 
   for (const model of models) {
@@ -631,7 +631,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format ohne Markdown-Codeblöcke auß
     return { ...validateGrade(parsed, expectedWord), model };
   }
 
-  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-4-fast-model'];
   let lastError: Error | null = null;
 
   for (const model of models) {
@@ -657,7 +657,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format ohne Markdown-Codeblöcke auß
             headers: {
               'Content-Type': 'application/json',
             },
-            signal: AbortSignal.timeout(model === 'gemini-4-hydrogen' ? 6000 : 4000),
+            signal: AbortSignal.timeout(model === 'gemini-4-fast-model' ? 6000 : 4000),
             body: JSON.stringify({
               contents: [
                 {

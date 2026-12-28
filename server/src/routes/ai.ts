@@ -18,7 +18,7 @@ type ResolvedAiConfig =
   | { provider: 'openai'; baseUrl: string; apiKey: string; models: string[] }
   | { provider: 'gemini'; apiKey: string };
 
-const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-fast-model'];
 const noResponseFormatTargets = new Set<string>();
 const NOT_CONFIGURED_ERROR =
   'Kein KI-Endpunkt konfiguriert. Bitte einen OpenAI-kompatiblen Endpunkt (AI_BASE_URL) oder einen Gemini API-Schlüssel (GEMINI_API_KEY) in den Einstellungen oder auf dem Server hinterlegen.';
@@ -545,7 +545,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format ohne Markdown-Codeblöcke auß
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              signal: AbortSignal.timeout(model === 'gemini-4-hydrogen' ? 6000 : 4000),
+              signal: AbortSignal.timeout(model === 'gemini-4-fast-model' ? 6000 : 4000),
               body: JSON.stringify({
                 contents: [
                   {

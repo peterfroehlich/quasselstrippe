@@ -38,8 +38,8 @@ test('handwriting uses Flash-Lite, ignores thought text, and falls back on API f
       const result = await response.json();
       assert.equal(result.recognizedWord, 'cat');
       assert.equal('schoolGrade' in result, false);
-      assert.equal(result.model, fallback ? 'gemini-4-hydrogen' : 'gemini-3.5-flash-lite');
-      assert.deepEqual(calls.map(c => c.model), fallback ? ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'] : ['gemini-3.5-flash-lite']);
+      assert.equal(result.model, fallback ? 'gemini-4-fast-model' : 'gemini-3.5-flash-lite');
+      assert.deepEqual(calls.map(c => c.model), fallback ? ['gemini-3.5-flash-lite', 'gemini-4-fast-model'] : ['gemini-3.5-flash-lite']);
       assert.equal(calls[0].config.thinkingConfig.thinkingLevel, 'low');
       assert.equal(calls[0].config.temperature, 0.1);
       assert.equal(calls[0].config.maxOutputTokens, 2048);
@@ -234,7 +234,7 @@ test('organize-lessons maps words via OpenAI-compatible endpoint and preserves o
   process.env.DATABASE_PATH = ':memory:';
   delete process.env.GEMINI_API_KEY;
   process.env.AI_BASE_URL = 'http://reclopsy:11435/v1';
-  process.env.AI_MODEL = 'gemini-4-hydrogen-low';
+  process.env.AI_MODEL = 'gemini-4-fast-model-low';
   delete process.env.AI_API_KEY;
 
   const app = express();
@@ -245,7 +245,7 @@ test('organize-lessons maps words via OpenAI-compatible endpoint and preserves o
   const originalFetch = globalThis.fetch;
 
   t.mock.method(globalThis, 'fetch', async () => Response.json({
-    model: 'gemini-4-hydrogen-low',
+    model: 'gemini-4-fast-model-low',
     choices: [{
       message: {
         content: JSON.stringify({
@@ -275,7 +275,7 @@ test('organize-lessons maps words via OpenAI-compatible endpoint and preserves o
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.summary, 'Nach Schule und Freizeit gruppiert.');
-    assert.equal(data.model, 'gemini-4-hydrogen-low');
+    assert.equal(data.model, 'gemini-4-fast-model-low');
     assert.deepEqual(data.assignments, [
       { id: 'w1', lesson: 'Unit 1: Schule' },
       { id: 'w2', lesson: 'Alt' },
